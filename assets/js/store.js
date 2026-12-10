@@ -52,15 +52,16 @@
     const PBKDF2_ITERATIONS = 210000;
 
     /**
-     * Currencies the user can pick, with the locale used to format them.
+     * Currencies BudgetWise can show, with the locale used to format them.
+     * Every amount is shown in Pakistani rupees (Rs 1,250.00). Accounts
+     * saved with another currency code are shown in rupees too.
      * Amounts are stored as plain numbers; the currency only changes how
      * they are shown (no conversion).
      */
     const CURRENCIES = {
-        USD: { label: 'US dollar', locale: 'en-US' },
         PKR: { label: 'Pakistani rupee', locale: 'en-PK' },
     };
-    const DEFAULT_CURRENCY = 'USD';
+    const DEFAULT_CURRENCY = 'PKR';
     const formatters = new Map();
 
     /** Format an amount in a currency, always with 2 decimals (e.g. "Rs 1,250.00"). */
@@ -974,19 +975,20 @@
         const today = new Date();
 
         // [day, category, amount, note]; days past today in the current month are skipped.
+        // Amounts in Pakistani rupees.
         const plan = [
-            [1, 'Salary', 4200, 'Monthly salary'], [1, 'Rent', 1350, 'Apartment rent'],
-            [3, 'Food', 86.4, 'Weekly groceries'], [4, 'Transport', 45, 'Metro card top-up'],
-            [6, 'Bills', 72.15, 'Electricity'], [8, 'Entertainment', 15.99, 'Streaming subscription'],
-            [9, 'Food', 32.5, 'Dinner with friends'], [10, 'Freelance', 650, 'Logo design project'],
-            [11, 'Shopping', 129, 'Running shoes'], [12, 'Food', 91.2, 'Weekly groceries'],
-            [14, 'Health', 40, 'Pharmacy'], [15, 'Bills', 49.99, 'Internet'],
-            [17, 'Entertainment', 48, 'Concert tickets'], [18, 'Food', 78.65, 'Weekly groceries'],
-            [20, 'Transport', 38.5, 'Taxi home'], [22, 'Shopping', 64.3, 'Birthday gift'],
-            [24, 'Food', 27.8, 'Lunch out'], [26, 'Freelance', 300, 'Website copy edits'],
-            [27, 'Food', 84.1, 'Weekly groceries'], [28, 'Bills', 30, 'Phone plan'],
+            [1, 'Salary', 150000, 'Monthly salary'], [1, 'Rent', 45000, 'Apartment rent'],
+            [3, 'Food', 6200, 'Weekly groceries'], [4, 'Transport', 3500, 'Petrol'],
+            [6, 'Bills', 8450, 'Electricity'], [8, 'Entertainment', 1100, 'Streaming subscription'],
+            [9, 'Food', 4800, 'Dinner with friends'], [10, 'Freelance', 35000, 'Logo design project'],
+            [11, 'Shopping', 9500, 'Eid shoes'], [12, 'Food', 6650, 'Weekly groceries'],
+            [14, 'Health', 2800, 'Pharmacy'], [15, 'Bills', 4500, 'Internet'],
+            [17, 'Entertainment', 3200, 'Cinema tickets'], [18, 'Food', 5900, 'Weekly groceries'],
+            [20, 'Transport', 1850, 'Careem ride'], [22, 'Shopping', 4700, 'Birthday gift'],
+            [24, 'Food', 1950, 'Lunch out'], [26, 'Freelance', 15000, 'Website copy edits'],
+            [27, 'Food', 6300, 'Weekly groceries'], [28, 'Bills', 2200, 'Mobile package'],
         ];
-        const limits = { Rent: 1400, Food: 380, Transport: 120, Entertainment: 80, Bills: 170, Shopping: 150, Health: 100 };
+        const limits = { Rent: 47000, Food: 30000, Transport: 6000, Entertainment: 5400, Bills: 16500, Shopping: 12000, Health: 7000 };
 
         for (let back = 2; back >= 0; back -= 1) {
             const base = new Date(today.getFullYear(), today.getMonth() - back, 1);

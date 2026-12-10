@@ -44,7 +44,7 @@ That's it. Nothing to install, no XAMPP, no database import.
 - Month selector that updates everything, and remembers the month as you move between pages.
 
 **Currency**
-- Pick **US dollar** or **Pakistani rupee (PKR)** under "Your data" in the sidebar. Amounts are then shown as `$1,250.00` or `Rs 1,250.00`. The choice is saved on your account and included in backups. It changes how amounts are shown, not the amounts themselves (no conversion).
+- Every amount is shown in **Pakistani rupees (PKR)**, for example `Rs 1,250.00`, including budget alerts. The sample data is in rupees too.
 
 **Your data**
 - **Export backup** downloads a JSON file with your categories, transactions and budgets.
