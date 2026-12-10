@@ -70,6 +70,13 @@
         <section class="sidebar__data" aria-labelledby="data-title">
             <h2 class="sidebar__data-title" id="data-title">Your data</h2>
             <p class="sidebar__data-note">Saved in this browser only.</p>
+            <div class="field">
+                <label for="currency" class="field__label">Currency</label>
+                <select id="currency" class="field__input" data-currency>
+                    <option value="USD">US dollar</option>
+                    <option value="PKR">Pakistani rupee</option>
+                </select>
+            </div>
             <button type="button" class="btn btn--ghost btn--sm btn--block" data-export>Export backup</button>
             <button type="button" class="btn btn--ghost btn--sm btn--block" data-import>Import backup</button>
             <input type="file" id="import-file" accept="application/json,.json" hidden aria-label="Choose a BudgetWise backup file">

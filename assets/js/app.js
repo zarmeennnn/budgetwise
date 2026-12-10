@@ -67,14 +67,9 @@
         warning: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 3l10 18H2zM12 10v5M12 18v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     };
 
-    let moneyFormatter;
-    try {
-        moneyFormatter = new Intl.NumberFormat(undefined, { style: 'currency', currency: config.currency || 'USD' });
-    } catch (err) {
-        moneyFormatter = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    const formatMoney = (value) => moneyFormatter.format(Number(value) || 0);
+    /** Amounts are shown in the currency the user picked (US dollar or Pakistani rupee). */
+    const currency = store.currentUser()?.currency || config.currency;
+    const formatMoney = (value) => store.formatMoney(value, currency);
 
     /** "2026-12-05" -> "5 Dec 2026" in the user's locale (no time-zone shift). */
     function formatDate(isoDate) {
@@ -247,6 +242,21 @@
             button.addEventListener('click', () => {
                 store.logout();
                 window.location.replace('login.html?logged_out=1');
+            });
+        });
+
+        // Currency picker: saved on the account, then the page redraws every amount.
+        $$('[data-currency]').forEach((select) => {
+            select.replaceChildren(...Object.entries(store.currencies).map(([code, label]) => el('option', { value: code, text: label })));
+            select.value = user.currency;
+            select.addEventListener('change', () => {
+                try {
+                    store.setCurrency(select.value);
+                    window.location.reload();
+                } catch (error) {
+                    select.value = user.currency;
+                    showToast(error.message, 'error');
+                }
             });
         });
 

@@ -51,6 +51,36 @@
 
     const PBKDF2_ITERATIONS = 210000;
 
+    /**
+     * Currencies the user can pick, with the locale used to format them.
+     * Amounts are stored as plain numbers; the currency only changes how
+     * they are shown (no conversion).
+     */
+    const CURRENCIES = {
+        USD: { label: 'US dollar', locale: 'en-US' },
+        PKR: { label: 'Pakistani rupee', locale: 'en-PK' },
+    };
+    const DEFAULT_CURRENCY = 'USD';
+    const formatters = new Map();
+
+    /** Format an amount in a currency, always with 2 decimals (e.g. "Rs 1,250.00"). */
+    function formatMoney(value, currency = DEFAULT_CURRENCY) {
+        const code = Object.prototype.hasOwnProperty.call(CURRENCIES, currency) ? currency : DEFAULT_CURRENCY;
+        if (!formatters.has(code)) {
+            let formatter;
+            try {
+                formatter = new Intl.NumberFormat(CURRENCIES[code].locale, { style: 'currency', currency: code, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } catch (err) {
+                formatter = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+            formatters.set(code, formatter);
+        }
+        return formatters.get(code).format(Number(value) || 0);
+    }
+
+    /** The logged-in user's currency code (for messages built here). */
+    const activeCurrency = () => currentUser()?.currency || DEFAULT_CURRENCY;
+
     /** Copied to every new account, like the seeded rows in schema.sql. */
     const DEFAULT_CATEGORIES = [
         { name: 'Salary',        type: 'income',  color: '#0F766E' },
@@ -290,7 +320,23 @@
         try { sessionStorage.removeItem('bw-period'); } catch (err) { /* storage blocked */ }
     }
 
-    const publicUser = (user) => ({ id: user.id, name: user.name, email: user.email, created_at: user.created_at });
+    const publicUser = (user) => ({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        currency: Object.prototype.hasOwnProperty.call(CURRENCIES, user.currency) ? user.currency : DEFAULT_CURRENCY,
+        created_at: user.created_at,
+    });
+
+    /** Save the logged-in user's display currency (one of CURRENCIES). */
+    function setCurrency(code) {
+        if (!Object.prototype.hasOwnProperty.call(CURRENCIES, code)) fail('Please choose one of the listed currencies.', 422, { currency: 'Unknown currency.' });
+        const userId = requireUserId();
+        const db = loadDb();
+        db.users.find((u) => u.id === userId).currency = code;
+        saveDb(db);
+        return code;
+    }
 
     /** The logged-in user, or null (also null when their account no longer exists). */
     function currentUser() {
@@ -387,7 +433,7 @@
         if (budget.alert === 'near') return `${name} is at ${budget.percent}% of its monthly budget.`;
         if (budget.alert === 'reached') return `${name} has reached its monthly budget.`;
         if (budget.alert === 'exceeded') {
-            return `${name} is over budget by ${Math.abs(budget.remaining).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.`;
+            return `${name} is over budget by ${formatMoney(Math.abs(budget.remaining), activeCurrency())}.`;
         }
         return null;
     }
@@ -833,7 +879,7 @@
             app: 'BudgetWise',
             format: 1,
             exported_at: nowIso(),
-            account: { name: user.name, email: user.email },
+            account: { name: user.name, email: user.email, currency: publicUser(user).currency },
             categories: categories.map(({ name, type, color }) => ({ name, type, color })),
             transactions: userTransactions(db, userId).map((t) => ({
                 category: ref.get(t.category_id), type: t.type, amount: fromCents(t.amount_cents).toFixed(2),
@@ -891,6 +937,10 @@
         db.categories = db.categories.filter((c) => c.user_id !== userId).concat(categories);
         db.transactions = db.transactions.filter((t) => t.user_id !== userId).concat(transactions);
         db.budgets = db.budgets.filter((b) => b.user_id !== userId).concat(budgets);
+        const backupCurrency = backup.account && backup.account.currency;
+        if (Object.prototype.hasOwnProperty.call(CURRENCIES, backupCurrency)) {
+            db.users.find((u) => u.id === userId).currency = backupCurrency;
+        }
         saveDb(db);
         return { categories: categories.length, transactions: transactions.length, budgets: budgets.length };
     }
@@ -975,6 +1025,9 @@
         importBackup,
         deleteAccount,
         startDemo,
+        setCurrency,
+        formatMoney,
+        currencies: Object.freeze(Object.fromEntries(Object.entries(CURRENCIES).map(([code, info]) => [code, info.label]))),
         limits: { PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH, NAME_MAX_LENGTH, EMAIL_MAX_LENGTH },
     });
 })();

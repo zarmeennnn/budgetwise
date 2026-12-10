@@ -43,6 +43,9 @@ That's it. Nothing to install, no XAMPP, no database import.
 - Recent transactions, a "Budgets at risk" panel and a "Where your money went" breakdown.
 - Month selector that updates everything, and remembers the month as you move between pages.
 
+**Currency**
+- Pick **US dollar** or **Pakistani rupee (PKR)** under "Your data" in the sidebar. Amounts are then shown as `$1,250.00` or `Rs 1,250.00`. The choice is saved on your account and included in backups. It changes how amounts are shown, not the amounts themselves (no conversion).
+
 **Your data**
 - **Export backup** downloads a JSON file with your categories, transactions and budgets.
 - **Import backup** replaces your data with a backup file (every row is validated first, and nothing changes if any of it is invalid). Use this to move to another browser or computer.
@@ -111,5 +114,5 @@ Money is stored as whole cents, so totals never pick up floating-point rounding 
 5. Optional cloud sync (for example through a small serverless function) so data follows you across devices.
 6. IndexedDB storage with encryption at rest, using a key derived from the password.
 7. Make it an installable PWA with a service worker, so it works fully offline including fonts.
-8. Multi-currency support and a currency picker.
+8. More currencies, and conversion between them.
 9. Savings goals with progress tracking.
