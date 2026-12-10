@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="BudgetWise — Plan smarter. Spend wiser.">
+    <title>Create account · BudgetWise</title>
+    <!-- Inline SVG favicon: the BudgetWise mark, no image file needed. -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='6' width='28' height='22' rx='6' fill='%230e6e5c'/%3E%3Cpath d='M8 21l5-5 4 3 7-8' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='11' r='2.2' fill='%23f2a33a'/%3E%3C/svg%3E">
+
+    <!-- Apply the saved theme (or the system preference) before first paint, so there is no flash. -->
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem('bw-theme'); } catch (err) { /* storage blocked */ }
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+
+    <!-- Local data layer (replaces the PHP API), then the page guard. -->
+    <script src="assets/js/store.js"></script>
+    <script>if (BudgetWiseStore.currentUser()) { window.location.replace('dashboard.html'); }</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="layout-auth" data-page="register">
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<main id="main" class="auth">
+<section class="auth-card" aria-labelledby="auth-title">
+    <div class="auth-card__brand">
+        <span class="logo logo--lg"><svg class="logo__mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect x="2" y="6" width="28" height="22" rx="6" fill="currentColor"/><path d="M8 21l5-5 4 3 7-8" fill="none" stroke="var(--color-on-primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="11" r="2.2" fill="var(--color-accent)"/></svg><span class="logo__text">Budget<span class="logo__accent">Wise</span></span></span>
+        <p class="auth-card__tagline">Plan smarter. Spend wiser.</p>
+    </div>
+
+    <h1 class="auth-card__title" id="auth-title">Create your account</h1>
+    <p class="auth-card__subtitle">Start tracking income, expenses and budgets in minutes.</p>
+
+    <div class="alert alert--success" data-auth-notice role="status" hidden></div>
+
+    <form id="register-form" class="form" novalidate>
+        <div class="alert alert--error" data-form-error role="alert" hidden></div>
+        <div class="field">
+            <label for="name" class="field__label">Full name</label>
+            <input type="text" id="name" name="name" class="field__input" required maxlength="100" autocomplete="name" aria-describedby="name-error">
+            <p class="field__error" id="name-error" data-error-for="name" hidden></p>
+        </div>
+
+        <div class="field">
+            <label for="email" class="field__label">Email</label>
+            <input type="email" id="email" name="email" class="field__input" required maxlength="190" autocomplete="email" aria-describedby="email-error">
+            <p class="field__error" id="email-error" data-error-for="email" hidden></p>
+        </div>
+
+        <div class="field">
+            <label for="password" class="field__label">Password</label>
+            <input type="password" id="password" name="password" class="field__input" required minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="password-hint password-error">
+            <p class="field__hint" id="password-hint">At least 8 characters.</p>
+            <p class="field__error" id="password-error" data-error-for="password" hidden></p>
+        </div>
+
+        <div class="field">
+            <label for="confirm_password" class="field__label">Confirm password</label>
+            <input type="password" id="confirm_password" name="confirm_password" class="field__input" required minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="confirm_password-error">
+            <p class="field__error" id="confirm_password-error" data-error-for="confirm_password" hidden></p>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">Create account</button>
+    </form>
+
+    <p class="auth-card__switch">Already have an account? <a href="login.html">Log in</a></p>
+</section>
+    <footer class="site-footer site-footer--auth">
+        <p>&copy; <span data-year>2026</span> BudgetWise · Plan smarter. Spend wiser.</p>
+    </footer>
+</main>
+
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>
